@@ -3,20 +3,35 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MedReminder API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: medications
+    description: Medication management
+  - name: reminders
+    description: Reminder schedules
+  - name: logs
+    description: Medication intake logs
+  - name: health-records
+    description: Health tracking records
+  - name: reports
+    description: Report file uploads
+  - name: caregivers
+    description: Caregiver access
+  - name: dashboard
+    description: Dashboard summaries
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,490 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /medications:
+    get:
+      operationId: listMedications
+      tags: [medications]
+      summary: List all medications for current user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Medication"
+    post:
+      operationId: createMedication
+      tags: [medications]
+      summary: Create a new medication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMedicationBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medication"
+
+  /medications/{id}:
+    get:
+      operationId: getMedication
+      tags: [medications]
+      summary: Get a medication by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medication"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateMedication
+      tags: [medications]
+      summary: Update a medication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMedicationBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medication"
+    delete:
+      operationId: deleteMedication
+      tags: [medications]
+      summary: Delete a medication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /reminders:
+    get:
+      operationId: listReminders
+      tags: [reminders]
+      summary: List reminders
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reminder"
+    post:
+      operationId: createReminder
+      tags: [reminders]
+      summary: Create a reminder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReminderBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reminder"
+
+  /reminders/{id}:
+    put:
+      operationId: updateReminder
+      tags: [reminders]
+      summary: Update a reminder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateReminderBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reminder"
+    delete:
+      operationId: deleteReminder
+      tags: [reminders]
+      summary: Delete a reminder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /logs:
+    get:
+      operationId: listLogs
+      tags: [logs]
+      summary: List medication intake logs
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MedicationLog"
+    post:
+      operationId: createLog
+      tags: [logs]
+      summary: Log medication intake
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLogBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicationLog"
+
+  /health-records:
+    get:
+      operationId: listHealthRecords
+      tags: [health-records]
+      summary: List health records
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HealthRecord"
+    post:
+      operationId: createHealthRecord
+      tags: [health-records]
+      summary: Create a health record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHealthRecordBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthRecord"
+
+  /health-records/{id}:
+    delete:
+      operationId: deleteHealthRecord
+      tags: [health-records]
+      summary: Delete a health record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List uploaded reports
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+
+  /reports/upload:
+    post:
+      operationId: uploadReport
+      tags: [reports]
+      summary: Upload a health report file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadReportBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+
+  /reports/{id}:
+    delete:
+      operationId: deleteReport
+      tags: [reports]
+      summary: Delete a report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /caregivers:
+    get:
+      operationId: listCaregivers
+      tags: [caregivers]
+      summary: List caregivers linked to current user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Caregiver"
+    post:
+      operationId: addCaregiver
+      tags: [caregivers]
+      summary: Add a caregiver by email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddCaregiverBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Caregiver"
+
+  /caregivers/{id}:
+    delete:
+      operationId: removeCaregiver
+      tags: [caregivers]
+      summary: Remove a caregiver
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/today-reminders:
+    get:
+      operationId: getTodayReminders
+      tags: [dashboard]
+      summary: Get today's reminders with completion status
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TodayReminder"
+
+  /dashboard/adherence:
+    get:
+      operationId: getAdherence
+      tags: [dashboard]
+      summary: Get adherence stats for last 7 days
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdherenceEntry"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +533,462 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [patient, caregiver, admin]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - role
+        - createdAt
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        message:
+          type: string
+      required:
+        - user
+        - message
+
+    RegisterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        role:
+          type: string
+          enum: [patient, caregiver]
+      required:
+        - name
+        - email
+        - password
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    Medication:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        dosage:
+          type: string
+        unit:
+          type: string
+        instructions:
+          type: string
+        color:
+          type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - name
+        - dosage
+        - unit
+        - isActive
+        - createdAt
+
+    CreateMedicationBody:
+      type: object
+      properties:
+        name:
+          type: string
+        dosage:
+          type: string
+        unit:
+          type: string
+        instructions:
+          type: string
+        color:
+          type: string
+      required:
+        - name
+        - dosage
+        - unit
+
+    UpdateMedicationBody:
+      type: object
+      properties:
+        name:
+          type: string
+        dosage:
+          type: string
+        unit:
+          type: string
+        instructions:
+          type: string
+        color:
+          type: string
+        isActive:
+          type: boolean
+
+    Reminder:
+      type: object
+      properties:
+        id:
+          type: integer
+        medicationId:
+          type: integer
+        medicationName:
+          type: string
+        medicationColor:
+          type: string
+        time:
+          type: string
+          description: "HH:MM format"
+        days:
+          type: array
+          items:
+            type: string
+          description: "Days of week: mon,tue,wed,thu,fri,sat,sun"
+        isActive:
+          type: boolean
+        soundEnabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - medicationId
+        - medicationName
+        - time
+        - days
+        - isActive
+        - soundEnabled
+        - createdAt
+
+    CreateReminderBody:
+      type: object
+      properties:
+        medicationId:
+          type: integer
+        time:
+          type: string
+        days:
+          type: array
+          items:
+            type: string
+        soundEnabled:
+          type: boolean
+      required:
+        - medicationId
+        - time
+        - days
+
+    UpdateReminderBody:
+      type: object
+      properties:
+        time:
+          type: string
+        days:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        soundEnabled:
+          type: boolean
+
+    MedicationLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        medicationId:
+          type: integer
+        medicationName:
+          type: string
+        reminderId:
+          type: integer
+        takenAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [taken, skipped, missed]
+        notes:
+          type: string
+      required:
+        - id
+        - medicationId
+        - medicationName
+        - takenAt
+        - status
+
+    CreateLogBody:
+      type: object
+      properties:
+        medicationId:
+          type: integer
+        reminderId:
+          type: integer
+        status:
+          type: string
+          enum: [taken, skipped, missed]
+        notes:
+          type: string
+        takenAt:
+          type: string
+          format: date-time
+      required:
+        - medicationId
+        - status
+
+    HealthRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        type:
+          type: string
+          enum: [blood_pressure, blood_sugar, weight, heart_rate, temperature, oxygen_saturation, other]
+        value:
+          type: string
+        unit:
+          type: string
+        notes:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - type
+        - value
+        - unit
+        - recordedAt
+
+    CreateHealthRecordBody:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [blood_pressure, blood_sugar, weight, heart_rate, temperature, oxygen_saturation, other]
+        value:
+          type: string
+        unit:
+          type: string
+        notes:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+      required:
+        - type
+        - value
+        - unit
+
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        title:
+          type: string
+        reportType:
+          type: string
+        fileName:
+          type: string
+        fileSize:
+          type: integer
+        mimeType:
+          type: string
+        uploadedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - title
+        - fileName
+        - fileSize
+        - uploadedAt
+
+    Caregiver:
+      type: object
+      properties:
+        id:
+          type: integer
+        caregiverUserId:
+          type: integer
+        caregiverName:
+          type: string
+        caregiverEmail:
+          type: string
+        patientUserId:
+          type: integer
+        patientName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - caregiverUserId
+        - caregiverName
+        - caregiverEmail
+        - patientUserId
+        - patientName
+        - createdAt
+
+    UploadReportBody:
+      type: object
+      properties:
+        title:
+          type: string
+        reportType:
+          type: string
+        fileData:
+          type: string
+          description: Base64-encoded file data
+        fileName:
+          type: string
+        mimeType:
+          type: string
+      required:
+        - title
+        - fileData
+        - fileName
+
+    AddCaregiverBody:
+      type: object
+      properties:
+        caregiverEmail:
+          type: string
+          format: email
+      required:
+        - caregiverEmail
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalMedications:
+          type: integer
+        activeReminders:
+          type: integer
+        todayTaken:
+          type: integer
+        todayTotal:
+          type: integer
+        adherenceRate:
+          type: number
+        streakDays:
+          type: integer
+      required:
+        - totalMedications
+        - activeReminders
+        - todayTaken
+        - todayTotal
+        - adherenceRate
+        - streakDays
+
+    TodayReminder:
+      type: object
+      properties:
+        reminderId:
+          type: integer
+        medicationId:
+          type: integer
+        medicationName:
+          type: string
+        medicationColor:
+          type: string
+        dosage:
+          type: string
+        unit:
+          type: string
+        time:
+          type: string
+        status:
+          type: string
+          enum: [pending, taken, skipped, missed]
+        logId:
+          type: integer
+      required:
+        - reminderId
+        - medicationId
+        - medicationName
+        - dosage
+        - unit
+        - time
+        - status
+
+    AdherenceEntry:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        taken:
+          type: integer
+        total:
+          type: integer
+        rate:
+          type: number
+      required:
+        - date
+        - taken
+        - total
+        - rate

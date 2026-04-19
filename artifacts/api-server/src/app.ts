@@ -1,8 +1,16 @@
 import express, { type Express } from "express";
 import cors from "cors";
+import session from "express-session";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+
+declare module "express-session" {
+  interface SessionData {
+    userId: number;
+    userRole: string;
+  }
+}
 
 const app: Express = express();
 
@@ -25,9 +33,25 @@ app.use(
     },
   }),
 );
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+
+app.use(cors({
+  origin: true,
+  credentials: true,
+}));
+
+app.use(session({
+  secret: process.env.SESSION_SECRET ?? "med-reminder-secret",
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: false,
+    httpOnly: true,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  },
+}));
+
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 app.use("/api", router);
 
